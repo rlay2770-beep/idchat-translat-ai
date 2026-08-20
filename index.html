@@ -3,132 +3,452 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IDChat - Real WebRTC & AI Learning</title>
+  <title>IDChat - Professional WebRTC & Group Messaging</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
-    body { background-color: #f0f2f5; display: flex; justify-content: center; height: 100vh; }
-    .app-container { width: 100%; max-width: 480px; background: #fff; display: flex; flex-direction: column; height: 100vh; box-shadow: 0 0 15px rgba(0,0,0,0.1); position: relative; }
-    
-    .header { background: #0084ff; color: white; padding: 12px 15px; text-align: center; font-size: 18px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
-    .call-btn { background: #28a745; color: white; border: none; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; }
-    .user-card { background: #e7f3ff; padding: 8px 15px; font-size: 13px; color: #0084ff; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #cce5ff; }
-    
-    .nav-tabs { display: flex; background: #eee; border-bottom: 1px solid #ddd; }
-    .nav-tab { flex: 1; padding: 10px; text-align: center; background: #e9ecef; border: none; font-weight: bold; cursor: pointer; color: #555; }
-    .nav-tab.active { background: white; color: #0084ff; border-bottom: 2px solid #0084ff; }
+    :root {
+      --primary: #0084ff;
+      --primary-hover: #0066cc;
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --danger: #ef4444;
+      --success: #10b981;
+    }
 
-    .auth-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1000; }
-    .auth-box { background: white; padding: 25px; border-radius: 12px; width: 85%; max-width: 320px; text-align: center; }
-    .auth-box input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; }
-    .auth-box button { width: 100%; padding: 10px; background: #0084ff; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    
+    body { 
+      background: #0b0f19; 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      min-height: 100vh; 
+      color: var(--text-main);
+    }
 
-    .search-box { padding: 10px; border-bottom: 1px solid #eee; display: flex; gap: 5px; background: #fafafa; }
-    .search-box input { flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
-    .search-box button { padding: 8px 15px; background: #0084ff; color: white; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; }
+    .app-container { 
+      width: 100%; 
+      max-width: 460px; 
+      background: var(--surface); 
+      display: flex; 
+      flex-direction: column; 
+      height: 100vh; 
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5); 
+      position: relative; 
+      overflow: hidden; 
+    }
+
+    @media (min-height: 700px) and (min-width: 480px) {
+      .app-container {
+        height: 92vh;
+        border-radius: 20px;
+      }
+    }
+
+    .header { 
+      background: var(--surface); 
+      color: var(--text-main); 
+      padding: 14px 18px; 
+      font-size: 20px; 
+      font-weight: 700; 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-btns { display: flex; gap: 8px; }
+    
+    .call-btn { 
+      background: #ecfdf5; 
+      color: var(--success); 
+      border: 1px solid #a7f3d0; 
+      padding: 6px 14px; 
+      border-radius: 20px; 
+      font-size: 13px; 
+      font-weight: 600; 
+      cursor: pointer; 
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .call-btn:hover { background: #d1fae5; transform: translateY(-1px); }
+    .audio-btn { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
+    .audio-btn:hover { background: #dbeafe; }
+
+    .user-card { 
+      background: var(--surface-subtle); 
+      padding: 10px 18px; 
+      font-size: 13px; 
+      color: var(--text-muted); 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      border-bottom: 1px solid var(--border); 
+    }
+
+    .user-card b { color: var(--primary); }
+
+    .nav-tabs { display: flex; background: #f1f5f9; border-bottom: 1px solid var(--border); }
+    .nav-tab { 
+      flex: 1; 
+      padding: 12px; 
+      text-align: center; 
+      background: transparent; 
+      border: none; 
+      font-weight: 600; 
+      font-size: 13px;
+      cursor: pointer; 
+      color: var(--text-muted); 
+      transition: all 0.2s;
+    }
+    .nav-tab.active { 
+      background: var(--surface); 
+      color: var(--primary); 
+      border-bottom: 2px solid var(--primary); 
+    }
+
+    .auth-overlay { 
+      position: absolute; 
+      inset: 0; 
+      background: rgba(15, 23, 42, 0.85); 
+      backdrop-filter: blur(8px);
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      z-index: 1000; 
+    }
+    
+    .auth-box { 
+      background: white; 
+      padding: 28px 22px; 
+      border-radius: 16px; 
+      width: 88%; 
+      max-width: 340px; 
+      text-align: center; 
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .auth-box h3 { font-size: 22px; }
+    .auth-box input { 
+      width: 100%; 
+      padding: 12px 14px; 
+      margin: 6px 0; 
+      border: 1px solid var(--border); 
+      border-radius: 8px; 
+      outline: none;
+      font-size: 14px;
+      transition: border 0.2s;
+    }
+    .auth-box input:focus { border-color: var(--primary); }
+    .auth-box button { 
+      width: 100%; 
+      padding: 12px; 
+      background: var(--primary); 
+      color: white; 
+      border: none; 
+      border-radius: 8px; 
+      font-weight: 600; 
+      cursor: pointer; 
+      margin-top: 8px; 
+      font-size: 14px;
+      transition: opacity 0.2s;
+    }
+    .auth-box button:hover { opacity: 0.9; }
+
+    .search-box { padding: 12px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; background: var(--surface); }
+    .search-box input { 
+      flex: 1; 
+      padding: 10px 16px; 
+      border: 1px solid var(--border); 
+      border-radius: 20px; 
+      outline: none; 
+      font-size: 14px;
+      background: var(--surface-subtle);
+    }
+    .search-box button { 
+      padding: 10px 18px; 
+      background: var(--primary); 
+      color: white; 
+      border: none; 
+      border-radius: 20px; 
+      cursor: pointer; 
+      font-weight: 600; 
+      font-size: 13px;
+    }
+
+    .recent-contacts { padding: 8px 12px; background: var(--surface-subtle); border-bottom: 1px solid var(--border); display: flex; gap: 8px; overflow-x: auto; }
+    .contact-chip { 
+      background: white; 
+      border: 1px solid var(--border);
+      border-radius: 16px; 
+      padding: 5px 12px; 
+      font-size: 12px; 
+      color: var(--text-main); 
+      cursor: pointer; 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 6px; 
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .contact-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .unread-dot { width: 8px; height: 8px; background-color: var(--danger); border-radius: 50%; display: inline-block; }
 
     .content-section { flex: 1; display: none; flex-direction: column; overflow: hidden; }
     .content-section.active { display: flex; }
 
-    .chat-area { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; background: #f4f6f8; }
-    .message { max-width: 75%; padding: 10px 14px; border-radius: 15px; font-size: 14px; line-height: 1.4; word-break: break-word; }
-    .message.sent { background: #0084ff; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
-    .message.received { background: #ffffff; color: #333; align-self: flex-start; border-bottom-left-radius: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .chat-area { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; background: #f8fafc; }
     
-    .input-area { padding: 10px; border-top: 1px solid #eee; display: flex; gap: 8px; align-items: center; background: white; }
-    .input-area input[type="text"] { flex: 1; padding: 10px 15px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
-    .input-area button { background: #0084ff; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 16px; flex-shrink: 0; }
+    .message { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4; word-break: break-word; white-space: pre-wrap; display: flex; flex-direction: column; }
+    .message.sent { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 4px; box-shadow: 0 2px 4px rgba(0,132,255,0.2); }
+    .message.received { background: white; color: var(--text-main); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .message.call-log { background: #e2e8f0; color: #475569; align-self: center; font-size: 12px; padding: 6px 14px; border-radius: 12px; text-align: center; border: none; }
+    .message img { max-width: 100%; border-radius: 8px; margin-top: 4px; }
+    .msg-sender { font-size: 11px; font-weight: bold; margin-bottom: 2px; color: #0284c7; }
+    .msg-time { font-size: 10px; opacity: 0.7; align-self: flex-end; margin-top: 4px; }
 
-    .ai-frame { width: 100%; height: 100%; border: none; }
+    .input-area { padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-end; background: white; }
+    .input-wrapper { flex: 1; position: relative; display: flex; align-items: center; }
+    .input-area textarea { 
+      width: 100%; 
+      height: 42px; 
+      max-height: 120px; 
+      padding: 10px 36px 10px 14px; 
+      border: 1px solid var(--border); 
+      border-radius: 20px; 
+      outline: none; 
+      font-size: 14px; 
+      line-height: 1.4; 
+      resize: none; 
+      background: var(--surface-subtle);
+    }
+    .input-area textarea:focus { border-color: var(--primary); background: white; }
+    .clear-btn { position: absolute; right: 12px; background: transparent; border: none; color: var(--text-muted); font-size: 16px; cursor: pointer; display: none; }
+    
+    .file-btn {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid var(--border);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
 
-    /* Video Call Overlay Screen */
-    .video-call-overlay { display: none; position: fixed; inset: 0; background: #111; z-index: 2000; flex-direction: column; justify-content: space-between; align-items: center; padding: 20px; }
-    .video-container { width: 100%; height: 75%; position: relative; background: #222; border-radius: 15px; overflow: hidden; display: flex; justify-content: center; align-items: center; }
-    .local-video { width: 100px; height: 140px; background: #000; border: 2px solid #fff; border-radius: 10px; position: absolute; top: 10px; right: 10px; object-fit: cover; z-index: 10; }
+    .input-area button.send-btn { background: var(--primary); color: white; border: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 16px; flex-shrink: 0; display: flex; justify-content: center; align-items: center; transition: transform 0.1s; }
+    .input-area button.send-btn:active { transform: scale(0.95); }
+
+    .video-call-overlay { display: none; position: absolute; inset: 0; background: #0b0f19; z-index: 2000; flex-direction: column; justify-content: space-between; align-items: center; padding: 24px 16px; }
+    .video-container { width: 100%; height: 68%; position: relative; background: #1e293b; border-radius: 20px; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+    .local-video { width: 105px; height: 145px; background: #000; border: 2px solid rgba(255,255,255,0.8); border-radius: 12px; position: absolute; top: 12px; right: 12px; object-fit: cover; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
     .remote-video { width: 100%; height: 100%; object-fit: cover; }
-    .call-controls { display: flex; gap: 20px; margin-bottom: 20px; }
-    .call-action-btn { width: 60px; height: 60px; border-radius: 50%; border: none; font-size: 24px; color: white; cursor: pointer; display: flex; justify-content: center; align-items: center; }
-    .btn-end-call { background: #dc3545; }
-    .btn-accept-call { background: #28a745; }
+    
+    .audio-avatar-box { display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; gap: 16px; }
+    .audio-avatar { 
+      width: 120px; 
+      height: 120px; 
+      border-radius: 50%; 
+      background: linear-gradient(135deg, #0084ff, #00c6ff); 
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+      font-size: 48px; 
+      font-weight: bold; 
+      box-shadow: 0 0 0 0 rgba(0, 132, 255, 0.5);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 132, 255, 0.6); }
+      70% { box-shadow: 0 0 0 25px rgba(0, 132, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 132, 255, 0); }
+    }
+
+    .call-controls-wrapper { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-bottom: 10px; width: 100%; }
+    .call-controls { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; }
+    .call-action-btn { width: 52px; height: 52px; border-radius: 50%; border: none; font-size: 20px; color: white; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: transform 0.2s; }
+    .call-action-btn:active { transform: scale(0.9); }
+    .btn-end-call { background: var(--danger); }
+    .btn-accept-call { background: var(--success); }
+    .btn-toggle-mic, .btn-toggle-speaker { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(5px); }
+    .btn-toggle-mic.muted { background: var(--danger); }
+    .btn-toggle-speaker.active { background: #0284c7; }
+
+    .volume-control-box { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.1); backdrop-filter: blur(8px); padding: 8px 18px; border-radius: 20px; color: white; font-size: 13px; }
+    .volume-control-box input[type="range"] { accent-color: #38bdf8; cursor: pointer; }
+
+    .top-notification {
+      position: absolute;
+      top: -80px;
+      left: 12px;
+      right: 12px;
+      background: #1e293b;
+      color: white;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      z-index: 3000;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+      transition: top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .top-notification.show { top: 12px; }
+    .banner-content { display: flex; flex-direction: column; gap: 2px; overflow: hidden; max-width: 78%; }
+    .banner-title { font-weight: 600; color: #38bdf8; font-size: 12px; }
+    .banner-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: #f1f5f9; }
+
+    /* Group UI Styling */
+    .group-selection-box { padding: 12px; background: var(--surface-subtle); border-bottom: 1px solid var(--border); display: flex; gap: 8px; overflow-x: auto; }
+    .group-card-btn { background: white; border: 1px solid var(--border); padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .group-card-btn.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); }
   </style>
 </head>
 <body onclick="initAudioContext()" ontouchstart="initAudioContext()">
 
-  <!-- Auth Modal -->
+  <div class="top-notification" id="topBanner" onclick="clickBanner()">
+    <div class="banner-content">
+      <span class="banner-title" id="bannerTitle">💬 မက်ဆေ့ခ်ျအသစ်</span>
+      <span class="banner-msg" id="bannerText">စာဝင်လာပါသည်</span>
+    </div>
+    <small style="background: #0284c7; color: white; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;">ကြည့်မည်</small>
+  </div>
+
   <div class="auth-overlay" id="authModal">
     <div class="auth-box">
-      <h3 style="color: #0084ff; margin-bottom: 5px;">IDChat</h3>
-      <p style="font-size: 12px; color: #666; margin-bottom: 15px;">Privacy အပြည့်ဖြင့် အခမဲ့ ဆက်သွယ်ပါ</p>
-      <input type="text" id="regName" placeholder="သင့်အမည်">
-      <input type="password" id="regPass" placeholder="စကားဝှက် သတ်မှတ်ပါ">
+      <h3 style="color: var(--primary); margin-bottom: 4px;">IDChat</h3>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Username သတ်မှတ်၍ စတင်အသုံးပြုပါ</p>
+      <input type="text" id="regName" placeholder="သင့်အမည် (ဥပမာ - Mya Mya)">
+      <input type="text" id="regUsername" placeholder="Username (ဥပမာ - myamya)">
+      <input type="password" id="regPass" placeholder="စကားဝှက်">
       <button onclick="handleRegister()">အကောင့်အသစ်ဖွင့်မည်</button>
-      <hr style="margin: 15px 0; border: none; border-top: 1px solid #eee;">
-      <input type="text" id="loginID" placeholder="သင့် ပုံသေ ID (ဥပမာ: 343696)">
-      <button onclick="handleLogin()" style="background: #6c757d;">ID ဖြင့် Login ဝင်မည်</button>
+      <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border);">
+      <input type="text" id="loginUsername" placeholder="Username ဖြင့် Login ဝင်ရန်">
+      <button onclick="handleLogin()" style="background: #475569;">Login ဝင်မည်</button>
     </div>
   </div>
 
-  <!-- Video Call Overlay Screen -->
   <div class="video-call-overlay" id="videoCallOverlay">
-    <h3 style="color: white; margin-top: 10px;" id="callStatusText">Video Call ခေါ်ဆိုနေသည်...</h3>
+    <h3 style="color: white; font-size: 16px; margin-top: 8px; font-weight: 500;" id="callStatusText">ခေါ်ဆိုနေသည်...</h3>
     
-    <div class="video-container">
+    <div class="video-container" id="videoContainer">
       <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
       <video id="localVideo" class="local-video" autoplay playsinline muted></video>
+      <audio id="remoteAudio" autoplay></audio>
+      
+      <div class="audio-avatar-box" id="audioCallUI" style="display: none;">
+        <div class="audio-avatar" id="avatarText">📞</div>
+        <h4 id="audioCallerName" style="color: #cbd5e1; font-weight: 500;">အသံဖြင့် ဖုန်းပြောဆိုနေသည်</h4>
+      </div>
     </div>
 
-    <div class="call-controls">
-      <button class="call-action-btn btn-accept-call" id="acceptCallBtn" onclick="acceptIncomingCall()" style="display: none;">📞</button>
-      <button class="call-action-btn btn-end-call" onclick="endCall()">📵</button>
+    <div class="call-controls-wrapper">
+      <div class="volume-control-box">
+        <span>🔉</span>
+        <input type="range" id="incomingVolumeSlider" min="0" max="1" step="0.05" value="1" oninput="setIncomingVolume(this.value)">
+        <span>🔊</span>
+      </div>
+
+      <div class="call-controls">
+        <button class="call-action-btn btn-toggle-mic" id="micBtn" onclick="toggleMic()" title="မိုက်ခရိုဖုန်း ဖွင့်/ပိတ်">🎙️</button>
+        <button class="call-action-btn btn-toggle-speaker" id="speakerBtn" onclick="toggleSpeaker()" title="အပြင်စပီကာ ဖွင့်/ပိတ်">🔊</button>
+        <button class="call-action-btn btn-accept-call" id="acceptCallBtn" onclick="acceptIncomingCall()" style="display: none;" title="လက်ခံမည်">📞</button>
+        <button class="call-action-btn btn-end-call" onclick="endCall()" title="ဖုန်းချမည်">📵</button>
+      </div>
     </div>
   </div>
 
   <div class="app-container">
     <div class="header">
       <span>IDChat</span>
-      <button class="call-btn" onclick="startCall()">📹 Video Call</button>
+      <div class="header-btns">
+        <button class="call-btn audio-btn" onclick="startCall('audio')">📞 Audio</button>
+        <button class="call-btn" onclick="startCall('video')">📹 Video</button>
+      </div>
     </div>
     
     <div class="user-card">
-      <span>မိမိ ID: <b id="myIDDisplay">-</b></span>
-      <span id="userNameDisplay">-</span>
+      <span>အကောင့်: <b id="userNameDisplay">-</b></span>
+      <span>Username: <b id="myUsernameDisplay">-</b></span>
     </div>
 
-    <!-- Navigation Tabs -->
     <div class="nav-tabs">
-      <button class="nav-tab active" onclick="switchTab('chatTab', this)">💬 Chat & Call</button>
-      <button class="nav-tab" onclick="switchTab('aiTab', this)">🤖 သင်ကြားရေး AI</button>
+      <button class="nav-tab active" onclick="switchTab('chatTab', this)">💬 Direct Chat</button>
+      <button class="nav-tab" onclick="switchTab('groupTab', this)">👨‍👩‍👧‍👦 Family & Groups</button>
     </div>
 
-    <!-- Chat Tab Section -->
+    <!-- TAB 1: DIRECT CHAT -->
     <div id="chatTab" class="content-section active">
       <div class="search-box">
-        <input type="text" id="targetIDInput" placeholder="သူငယ်ချင်း၏ ID ရိုက်ထည့်ပါ">
+        <input type="text" id="targetUsernameInput" placeholder="သူငယ်ချင်း Username ရိုက်ထည့်ပါ">
         <button onclick="connectChat()">စကားပြောမည်</button>
       </div>
 
+      <div class="recent-contacts" id="recentContacts">
+        <span style="font-size: 12px; color: var(--text-muted); align-self: center;">အဆက်အသွယ်များ: </span>
+      </div>
+
       <div class="chat-area" id="chatArea">
-        <div style="text-align: center; color: #999; margin-top: 30px; font-size: 13px;">
-          သူငယ်ချင်း ID ကို ရိုက်ထည့်ပြီး စာစတင်ပို့ပါ
+        <div style="text-align: center; color: var(--text-muted); margin-top: 40px; font-size: 13px;">
+          Username ရိုက်ထည့်၍ စကားစတင်ပြောပါ
         </div>
       </div>
 
       <div class="input-area">
-        <input type="text" id="msgInput" placeholder="စာရိုက်ပါ..." onkeypress="if(event.key==='Enter') sendTextMessage()">
-        <button onclick="sendTextMessage()">➤</button>
+        <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event, 'direct')">
+        <button class="file-btn" onclick="document.getElementById('imageInput').click()" title="ဓာတ်ပုံ ပို့ရန်">🖼️</button>
+        <div class="input-wrapper">
+          <textarea id="msgInput" placeholder="စာရိုက်ပါ..." rows="1" oninput="autoResize(this)" onkeydown="handleKeyDown(event, 'direct')"></textarea>
+          <button class="clear-btn" id="clearBtn" onclick="clearInput('msgInput', 'clearBtn')">✖</button>
+        </div>
+        <button class="send-btn" onclick="sendTextMessage('direct')">➤</button>
       </div>
     </div>
 
-    <!-- AI Learning Tab Section -->
-    <div id="aiTab" class="content-section">
-      <iframe src="https://effervescent-lolly-f72885.netlify.app/" class="ai-frame" allow="autoplay"></iframe>
+    <!-- TAB 2: GROUP CHAT HUB -->
+    <div id="groupTab" class="content-section">
+      <div class="group-selection-box">
+        <button class="group-card-btn active" onclick="selectGroup('family_group', this)">🏠 Family Group</button>
+        <button class="group-card-btn" onclick="selectGroup('learning_group', this)">📚 Learning Hub</button>
+        <button class="group-card-btn" onclick="selectGroup('friends_group', this)">🎉 Friends Corner</button>
+      </div>
+
+      <div class="chat-area" id="groupChatArea">
+        <div style="text-align: center; color: var(--text-muted); margin-top: 40px; font-size: 13px;">
+          Group ကို ရွေးချယ်ပြီး စကားပြောဆိုပါ
+        </div>
+      </div>
+
+      <div class="input-area">
+        <input type="file" id="groupImageInput" accept="image/*" style="display: none;" onchange="handleImageUpload(event, 'group')">
+        <button class="file-btn" onclick="document.getElementById('groupImageInput').click()" title="ဓာတ်ပုံ ပို့ရန်">🖼️</button>
+        <div class="input-wrapper">
+          <textarea id="groupMsgInput" placeholder="Group သို့ စာရိုက်ပါ..." rows="1" oninput="autoResize(this)" onkeydown="handleKeyDown(event, 'group')"></textarea>
+          <button class="clear-btn" id="groupClearBtn" onclick="clearInput('groupMsgInput', 'groupClearBtn')">✖</button>
+        </div>
+        <button class="send-btn" onclick="sendTextMessage('group')">➤</button>
+      </div>
     </div>
 
   </div>
 
-  <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, deleteDoc, updateDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD81JR9IoFkwGbkq0UWQ4aqfgwwpvLg668",
@@ -140,19 +460,38 @@
       appId: "1:698756711127:web:873c465228b2d0976fa692"
     };
 
+    const VAPID_KEY = "j_lqz-M7dGuGLy0qwUKXNN5ZiCNBv9Cthup4L2KY-h8";
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    let messaging = null;
+
+    try { messaging = getMessaging(app); } catch(e) {}
 
     let currentUser = null;
+    let targetUser = null;
     let currentChatID = null;
+    let currentGroupID = "family_group";
+    
     let unsubscribeChat = null;
+    let unsubscribeGroupChat = null;
     let activeCallTargetID = null;
+    let unsubscribeCallEndListener = null;
+    let bgListeners = [];
+    let unreadMap = {};
+    let bannerTargetUser = null;
+    let bannerTimeout = null;
     
     let localStream = null;
     let peerConnection = null;
     let incomingCallData = null;
     let ringtoneInterval = null;
+    let flashInterval = null;
     let audioCtx = null;
+
+    let currentCallType = "video"; 
+    let isMicMuted = false;
+    let isSpeakerOn = false;
 
     const rtcConfig = {
       iceServers: [
@@ -161,13 +500,82 @@
       ]
     };
 
+    async function setupFCM(userID) {
+      if (!messaging) return;
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted') {
+          const token = await getToken(messaging, { vapidKey: VAPID_KEY });
+          if (token) await updateDoc(doc(db, "users", userID), { fcmToken: token });
+        }
+      } catch (err) {}
+    }
+
+    if (messaging) {
+      onMessage(messaging, (payload) => {
+        triggerFlashForMessage();
+        if (payload.notification) {
+          showBannerNotification(payload.notification.title || 'Message', payload.notification.body || '');
+        }
+      });
+    }
+
+    async function triggerFlashForMessage() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const track = stream.getVideoTracks()[0];
+        const imageCapture = new ImageCapture(track);
+        const capabilities = await imageCapture.getPhotoCapabilities();
+        if (capabilities.fillLightMode && capabilities.fillLightMode.includes('flash')) {
+          await track.applyConstraints({ advanced: [{ torch: true }] });
+          setTimeout(async () => {
+            await track.applyConstraints({ advanced: [{ torch: false }] });
+            track.stop();
+          }, 300);
+        } else { track.stop(); }
+      } catch (e) {}
+    }
+
+    async function startFlashlightBlinking() {
+      stopFlashlightBlinking();
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        const track = stream.getVideoTracks()[0];
+        let state = false;
+        flashInterval = setInterval(async () => {
+          state = !state;
+          try { await track.applyConstraints({ advanced: [{ torch: state }] }); } catch(e){}
+        }, 500);
+        window.currentFlashTrack = track;
+      } catch(e) {}
+    }
+
+    function stopFlashlightBlinking() {
+      if (flashInterval) { clearInterval(flashInterval); flashInterval = null; }
+      if (window.currentFlashTrack) {
+        try {
+          window.currentFlashTrack.applyConstraints({ advanced: [{ torch: false }] });
+          window.currentFlashTrack.stop();
+        } catch(e){}
+        window.currentFlashTrack = null;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedUser = localStorage.getItem("idchat_active_user");
+      if (savedUser) {
+        try {
+          const userObj = JSON.parse(savedUser);
+          loginSuccess(userObj.userID, userObj.name, userObj.username, false);
+        } catch(e) {}
+      }
+    });
+
     window.initAudioContext = () => {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
     };
 
     window.switchTab = (tabId, element) => {
@@ -175,11 +583,42 @@
       document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
       document.getElementById(tabId).classList.add('active');
       element.classList.add('active');
+      if (tabId === 'groupTab') loadGroupMessages();
+    };
+
+    window.selectGroup = (groupId, btn) => {
+      document.querySelectorAll('.group-card-btn').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      currentGroupID = groupId;
+      loadGroupMessages();
+    };
+
+    window.autoResize = (textarea) => {
+      textarea.style.height = '42px';
+      if (textarea.scrollHeight > 42) {
+        textarea.style.height = (textarea.scrollHeight < 120 ? textarea.scrollHeight : 120) + 'px';
+      }
+    };
+
+    window.handleKeyDown = (event, mode) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        window.sendTextMessage(mode);
+      }
+    };
+
+    window.clearInput = (inputId, btnId) => {
+      const input = document.getElementById(inputId);
+      input.value = '';
+      input.style.height = '42px';
+      document.getElementById(btnId).style.display = 'none';
+      input.focus();
     };
 
     function playRingtone() {
       try {
         window.initAudioContext();
+        stopRingtone();
         ringtoneInterval = setInterval(() => {
           if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
           if (audioCtx) {
@@ -194,15 +633,43 @@
             osc.stop(audioCtx.currentTime + 0.8);
           }
         }, 1500);
-      } catch (e) { console.log(e); }
+      } catch (e) {}
     }
 
     function stopRingtone() {
-      if (ringtoneInterval) {
-        clearInterval(ringtoneInterval);
-        ringtoneInterval = null;
-      }
+      if (ringtoneInterval) { clearInterval(ringtoneInterval); ringtoneInterval = null; }
+      stopFlashlightBlinking();
     }
+
+    function formatTime(timestamp) {
+      if (!timestamp) return "";
+      const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showBannerNotification(senderUsername, text) {
+      bannerTargetUser = senderUsername;
+      const banner = document.getElementById("topBanner");
+      document.getElementById("bannerTitle").innerText = `💬 @${senderUsername}`;
+      document.getElementById("bannerText").innerText = text;
+      
+      banner.classList.add("show");
+      if (bannerTimeout) clearTimeout(bannerTimeout);
+
+      // Auto dismiss after 3.5 seconds to prevent getting stuck
+      bannerTimeout = setTimeout(() => {
+        banner.classList.remove("show");
+      }, 3500);
+    }
+
+    window.clickBanner = () => {
+      if (bannerTimeout) clearTimeout(bannerTimeout);
+      document.getElementById("topBanner").classList.remove("show");
+      if (bannerTargetUser) {
+        document.getElementById("targetUsernameInput").value = bannerTargetUser;
+        window.connectChat(bannerTargetUser);
+      }
+    };
 
     async function generateUniqueID() {
       let isUnique = false, newID = "";
@@ -217,42 +684,137 @@
     window.handleRegister = async () => {
       window.initAudioContext();
       const name = document.getElementById("regName").value.trim();
+      const username = document.getElementById("regUsername").value.trim().toLowerCase().replace("@","");
       const pass = document.getElementById("regPass").value.trim();
-      if (!name || !pass) return alert("အမည်နှင့် စကားဝှက် ရိုက်ထည့်ပါ!");
+      
+      if (!name || !username || !pass) return alert("အချက်အလက်များကို ပြည့်စုံစွာ ရိုက်ထည့်ပါ!");
+
+      const uSnap = await getDoc(doc(db, "usernames", username));
+      if (uSnap.exists()) return alert("ဤ Username ယူထားပြီးဖြစ်ပါသည်။ အခြားနာမည်ပြောင်းပါ!");
 
       const userID = await generateUniqueID();
-      await setDoc(doc(db, "users", userID), { userID, name, password: pass, createdAt: serverTimestamp() });
-      alert(`အကောင့် အောင်မြင်စွာ ဖန်တီးပြီးပါပြီ!\nသင့်၏ ပုံသေ ID: ${userID}`);
-      loginSuccess(userID, name);
+      
+      await setDoc(doc(db, "users", userID), { userID, name, username, password: pass, createdAt: serverTimestamp() });
+      await setDoc(doc(db, "usernames", username), { userID });
+      
+      alert(`အကောင့် အောင်မြင်စွာ ဖန်တီးပြီးပါပြီ!\nသင့်၏ Username: @${username}`);
+      loginSuccess(userID, name, username);
     };
 
     window.handleLogin = async () => {
       window.initAudioContext();
-      const userID = document.getElementById("loginID").value.trim();
-      if (!userID) return alert("ID ရိုက်ထည့်ပါ!");
-      const docSnap = await getDoc(doc(db, "users", userID));
-      if (docSnap.exists()) {
-        loginSuccess(userID, docSnap.data().name);
-      } else {
-        alert("ဤ ID ဖြင့် အကောင့်မရှိပါ!");
-      }
+      const username = document.getElementById("loginUsername").value.trim().toLowerCase().replace("@","");
+      if (!username) return alert("Username ရိုက်ထည့်ပါ!");
+      
+      try {
+        const uSnap = await getDoc(doc(db, "usernames", username));
+        if (uSnap.exists()) {
+          const userID = uSnap.data().userID;
+          const userDoc = await getDoc(doc(db, "users", userID));
+          if (userDoc.exists()) loginSuccess(userID, userDoc.data().name, username);
+        } else { alert("ဤ Username ဖြင့် အကောင့်မရှိပါ။ အကောင့်အသစ် အရင်ဖွင့်ပါ။"); }
+      } catch (error) { alert("Login ဝင်ရာတွင် အမှားအယွင်း ရှိနေပါသည်။"); }
     };
 
-    function loginSuccess(userID, name) {
-      currentUser = { userID, name };
-      document.getElementById("myIDDisplay").innerText = userID;
+    function loginSuccess(userID, name, username, saveToStorage = true) {
+      currentUser = { userID, name, username };
+      if (saveToStorage) localStorage.setItem("idchat_active_user", JSON.stringify(currentUser));
+
+      document.getElementById("myUsernameDisplay").innerText = "@" + username;
+      const userCard = document.getElementById("userNameDisplay").parentElement;
+      if (!document.getElementById("logoutBtn")) {
+        const logoutBtn = document.createElement("span");
+        logoutBtn.id = "logoutBtn";
+        logoutBtn.style.cssText = "color: var(--danger); cursor: pointer; margin-left: 8px; font-size: 11px; text-decoration: underline;";
+        logoutBtn.innerText = "[ထွက်မည်]";
+        logoutBtn.onclick = window.handleLogout;
+        userCard.appendChild(logoutBtn);
+      }
+      
       document.getElementById("userNameDisplay").innerText = name;
       document.getElementById("authModal").style.display = "none";
       
+      setupFCM(userID);
+      loadRecentContacts();
       listenForIncomingCalls();
+      listenForBackgroundMessages();
     }
 
-    window.connectChat = async () => {
-      const targetID = document.getElementById("targetIDInput").value.trim();
-      if (!targetID || targetID === currentUser.userID) return alert("မှန်ကန်သော သူငယ်ချင်း ID ရိုက်ထည့်ပါ!");
+    window.handleLogout = () => {
+      if (confirm("အကောင့်ထဲမှ ထွက်ရန် သေချာပါသလား?")) {
+        localStorage.removeItem("idchat_active_user");
+        location.reload();
+      }
+    };
+
+    window.connectChat = async (targetUsername = null) => {
+      const uname = targetUsername || document.getElementById("targetUsernameInput").value.trim().toLowerCase().replace("@","");
+      if (!uname || (currentUser && uname === currentUser.username)) return alert("မှန်ကန်သော Username ရိုက်ထည့်ပါ!");
+
+      const uSnap = await getDoc(doc(db, "usernames", uname));
+      if (!uSnap.exists()) return alert("ဤ Username ဖြင့် အသုံးပြုသူ ရှာမတွေ့ပါ!");
+
+      const targetID = uSnap.data().userID;
+      const tUserDoc = await getDoc(doc(db, "users", targetID));
+      
+      targetUser = { userID: targetID, name: tUserDoc.data().name, username: uname };
       currentChatID = [currentUser.userID, targetID].sort().join("_");
+      
+      if (unreadMap[uname]) delete unreadMap[uname];
+      saveRecentContact(targetUser);
       loadMessages();
     };
+
+    function saveRecentContact(user) {
+      let contacts = JSON.parse(localStorage.getItem("recent_contacts") || "[]");
+      if (!contacts.some(c => c.username === user.username)) {
+        contacts.push(user);
+        localStorage.setItem("recent_contacts", JSON.stringify(contacts));
+      }
+      loadRecentContacts();
+    }
+
+    function loadRecentContacts() {
+      let contacts = JSON.parse(localStorage.getItem("recent_contacts") || "[]");
+      const container = document.getElementById("recentContacts");
+      container.innerHTML = '<span style="font-size: 12px; color: var(--text-muted); align-self: center;">အဆက်အသွယ်များ: </span>';
+      contacts.forEach(c => {
+        const chip = document.createElement("div");
+        chip.className = "contact-chip";
+        chip.innerHTML = `@${c.username}` + (unreadMap[c.username] ? ' <span class="unread-dot"></span>' : '');
+        chip.onclick = () => {
+          document.getElementById("targetUsernameInput").value = c.username;
+          window.connectChat(c.username);
+        };
+        container.appendChild(chip);
+      });
+    }
+
+    function listenForBackgroundMessages() {
+      bgListeners.forEach(unsub => unsub());
+      bgListeners = [];
+      let contacts = JSON.parse(localStorage.getItem("recent_contacts") || "[]");
+      contacts.forEach(c => {
+        const chatID = [currentUser.userID, c.userID].sort().join("_");
+        const q = query(collection(db, "chats", chatID, "messages"), orderBy("timestamp", "desc"));
+        let initialLoad = true;
+        const unsub = onSnapshot(q, (snapshot) => {
+          if (!snapshot.empty) {
+            const latestMsg = snapshot.docs[0].data();
+            if (!initialLoad && latestMsg.senderID !== currentUser.userID) {
+              unreadMap[c.username] = true;
+              loadRecentContacts();
+              triggerFlashForMessage();
+              if (!targetUser || targetUser.username !== c.username) {
+                showBannerNotification(c.username, latestMsg.type === 'image' ? '[📷 ဓာတ်ပုံ]' : latestMsg.content);
+              }
+            }
+          }
+          initialLoad = false;
+        });
+        bgListeners.push(unsub);
+      });
+    }
 
     function loadMessages() {
       if (unsubscribeChat) unsubscribeChat();
@@ -263,127 +825,315 @@
         chatArea.innerHTML = "";
         snapshot.forEach((doc) => {
           const msg = doc.data();
-          const isMe = msg.senderID === currentUser.userID;
           const msgDiv = document.createElement("div");
-          msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
-          msgDiv.innerText = msg.content;
+          const timeStr = formatTime(msg.timestamp);
+
+          if (msg.type === "call_log") {
+            msgDiv.className = "message call-log";
+            const icon = msg.callType === "audio" ? "📞" : "📹";
+            msgDiv.innerText = `${icon} ${msg.content} (${timeStr})`;
+          } else if (msg.type === "image") {
+            const isMe = msg.senderID === currentUser.userID;
+            msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
+            msgDiv.innerHTML = `<img src="${msg.content}" alt="Image"><div class="msg-time">${timeStr}</div>`;
+          } else {
+            const isMe = msg.senderID === currentUser.userID;
+            msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
+            msgDiv.innerHTML = `<div>${msg.content}</div><div class="msg-time">${timeStr}</div>`;
+          }
+
           chatArea.appendChild(msgDiv);
         });
         chatArea.scrollTop = chatArea.scrollHeight;
       });
     }
 
-    window.sendTextMessage = async () => {
-      const input = document.getElementById("msgInput");
-      const text = input.value.trim();
-      if (!text || !currentChatID) return alert("သူငယ်ချင်း ID အရင် ရိုက်ထည့်ပါ!");
-      input.value = "";
-      await addDoc(collection(db, "chats", currentChatID, "messages"), {
-        senderID: currentUser.userID,
-        type: "text",
-        content: text,
-        timestamp: serverTimestamp()
-      });
-    };
+    function loadGroupMessages() {
+      if (unsubscribeGroupChat) unsubscribeGroupChat();
+      const q = query(collection(db, "groups", currentGroupID, "messages"), orderBy("timestamp", "asc"));
+      
+      unsubscribeGroupChat = onSnapshot(q, (snapshot) => {
+        const groupChatArea = document.getElementById("groupChatArea");
+        groupChatArea.innerHTML = "";
+        snapshot.forEach((doc) => {
+          const msg = doc.data();
+          const msgDiv = document.createElement("div");
+          const timeStr = formatTime(msg.timestamp);
+          const isMe = msg.senderID === currentUser.userID;
 
-    // Camera/Microphone Permission များကို သေချာစွာ ရှင်းလင်းပြီး တောင်းဆိုသည့် Helper Function
-    async function getFreshMediaPermissions() {
-      if (localStream) {
-        localStream.getTracks().forEach(track => track.stop());
-        localStream = null;
-      }
-      return await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
+          
+          let senderHtml = !isMe ? `<div class="msg-sender">@${msg.senderUsername}</div>` : '';
+          
+          if (msg.type === "image") {
+            msgDiv.innerHTML = `${senderHtml}<img src="${msg.content}" alt="Image"><div class="msg-time">${timeStr}</div>`;
+          } else {
+            msgDiv.innerHTML = `${senderHtml}<div>${msg.content}</div><div class="msg-time">${timeStr}</div>`;
+          }
+
+          groupChatArea.appendChild(msgDiv);
+        });
+        groupChatArea.scrollTop = groupChatArea.scrollHeight;
+      });
     }
 
-    // --- WebRTC Video Call Core ---
-    function createPeerConnection(targetID) {
-      peerConnection = new RTCPeerConnection(rtcConfig);
-
-      if (localStream) {
-        localStream.getTracks().forEach(track => {
-          peerConnection.addTrack(track, localStream);
+    window.sendTextMessage = async (mode = 'direct') => {
+      if (mode === 'direct') {
+        const input = document.getElementById("msgInput");
+        const text = input.value.trim();
+        if (!text || !currentChatID) return alert("သူငယ်ချင်း Username အရင် ရိုက်ထည့်ပါ!");
+        
+        await addDoc(collection(db, "chats", currentChatID, "messages"), {
+          senderID: currentUser.userID,
+          type: "text",
+          content: text,
+          timestamp: serverTimestamp()
         });
+        window.clearInput('msgInput', 'clearBtn');
+      } else {
+        const input = document.getElementById("groupMsgInput");
+        const text = input.value.trim();
+        if (!text) return;
+
+        await addDoc(collection(db, "groups", currentGroupID, "messages"), {
+          senderID: currentUser.userID,
+          senderUsername: currentUser.username,
+          type: "text",
+          content: text,
+          timestamp: serverTimestamp()
+        });
+        window.clearInput('groupMsgInput', 'groupClearBtn');
+      }
+    };
+
+    window.handleImageUpload = (e, mode = 'direct') => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (mode === 'direct' && !currentChatID) {
+        return alert("သူငယ်ချင်း Username အရင် ရိုက်ထည့်ပါ!");
       }
 
-      peerConnection.ontrack = (event) => {
-        const remoteVideo = document.getElementById("remoteVideo");
-        if (remoteVideo.srcObject !== event.streams[0]) {
-          remoteVideo.srcObject = event.streams[0];
-          remoteVideo.play().catch(e => console.log(e));
-        }
-      };
+      if (file.size > 1024 * 1024) {
+        return alert("ဓာတ်ပုံ ပမာဏ 1MB ထက် နည်းရပါမည်!");
+      }
 
-      peerConnection.onicecandidate = async (event) => {
-        if (event.candidate) {
-          await addDoc(collection(db, "calls", targetID, "candidates"), event.candidate.toJSON());
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        const base64Img = event.target.result;
+        if (mode === 'direct') {
+          await addDoc(collection(db, "chats", currentChatID, "messages"), {
+            senderID: currentUser.userID,
+            type: "image",
+            content: base64Img,
+            timestamp: serverTimestamp()
+          });
+        } else {
+          await addDoc(collection(db, "groups", currentGroupID, "messages"), {
+            senderID: currentUser.userID,
+            senderUsername: currentUser.username,
+            type: "image",
+            content: base64Img,
+            timestamp: serverTimestamp()
+          });
         }
       };
+      reader.readAsDataURL(file);
+    };
+
+    // Bug Fix: Log strictly to active Call Target Chat, not selected chat
+    async function logCallToChat(targetID, callStatusText, callType = "video") {
+      if (currentUser && targetID) {
+        const targetChatID = [currentUser.userID, targetID].sort().join("_");
+        
+        await addDoc(collection(db, "chats", targetChatID, "messages"), {
+          senderID: currentUser.userID,
+          type: "call_log",
+          callType: callType,
+          content: callStatusText,
+          timestamp: serverTimestamp()
+        }).catch((err) => console.error("Call Log Error:", err));
+      }
+    }
+
+    function setupCallUI(callType, callerName = "") {
+      const localVideo = document.getElementById("localVideo");
+      const remoteVideo = document.getElementById("remoteVideo");
+      const audioUI = document.getElementById("audioCallUI");
+
+      if (callType === "audio") {
+        localVideo.style.display = "none";
+        remoteVideo.style.display = "none";
+        audioUI.style.display = "flex";
+        document.getElementById("avatarText").innerText = callerName ? callerName.charAt(0).toUpperCase() : "📞";
+        document.getElementById("audioCallerName").innerText = callerName || "အသံဖြင့် ဖုန်းပြောဆိုနေသည်";
+      } else {
+        localVideo.style.display = "block";
+        remoteVideo.style.display = "block";
+        audioUI.style.display = "none";
+      }
+    }
+
+    window.setIncomingVolume = (val) => {
+      const remoteAudio = document.getElementById("remoteAudio");
+      const remoteVideo = document.getElementById("remoteVideo");
+      if (remoteAudio) remoteAudio.volume = val;
+      if (remoteVideo) remoteVideo.volume = val;
+    };
+
+    window.toggleMic = () => {
+      window.initAudioContext();
+      if (localStream) {
+        const audioTrack = localStream.getAudioTracks()[0];
+        if (audioTrack) {
+          isMicMuted = !isMicMuted;
+          audioTrack.enabled = !isMicMuted;
+          const btn = document.getElementById("micBtn");
+          btn.classList.toggle("muted", isMicMuted);
+          btn.innerText = isMicMuted ? "🎙️❌" : "🎙️";
+        }
+      }
+    };
+
+    window.toggleSpeaker = async () => {
+      window.initAudioContext();
+      const remoteAudio = document.getElementById("remoteAudio");
+      const remoteVideo = document.getElementById("remoteVideo");
+      const element = currentCallType === "audio" ? remoteAudio : remoteVideo;
+      const btn = document.getElementById("speakerBtn");
+
+      try {
+        if (element && typeof element.setSinkId === 'function') {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const audioOutputs = devices.filter(device => device.kind === 'audiooutput');
+          if (audioOutputs.length > 1) {
+            isSpeakerOn = !isSpeakerOn;
+            const targetDevice = isSpeakerOn ? audioOutputs[1].deviceId : audioOutputs[0].deviceId;
+            await element.setSinkId(targetDevice);
+            btn.classList.toggle("active", isSpeakerOn);
+            btn.innerText = isSpeakerOn ? "🔊" : "🔈";
+          } else {
+            isSpeakerOn = !isSpeakerOn;
+            btn.classList.toggle("active", isSpeakerOn);
+            btn.innerText = isSpeakerOn ? "🔊" : "🔈";
+            window.setIncomingVolume(isSpeakerOn ? 1.0 : 0.3);
+          }
+        } else {
+          isSpeakerOn = !isSpeakerOn;
+          btn.classList.toggle("active", isSpeakerOn);
+          btn.innerText = isSpeakerOn ? "🔊" : "🔈";
+          window.setIncomingVolume(isSpeakerOn ? 1.0 : 0.3);
+        }
+      } catch (e) {}
+    };
+
+    function createPeerConnection(targetID) {
+      try {
+        peerConnection = new RTCPeerConnection(rtcConfig);
+
+        if (localStream) {
+          localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+        }
+
+        peerConnection.ontrack = (event) => {
+          window.initAudioContext();
+          if (currentCallType === "audio") {
+            const remoteAudio = document.getElementById("remoteAudio");
+            if (remoteAudio && event.streams[0]) remoteAudio.srcObject = event.streams[0];
+          } else {
+            const remoteVideo = document.getElementById("remoteVideo");
+            if (remoteVideo && event.streams[0]) remoteVideo.srcObject = event.streams[0];
+          }
+        };
+
+        peerConnection.onicecandidate = (event) => {
+          if (event.candidate && activeCallTargetID) {
+            const candidateCol = collection(db, "calls", activeCallTargetID, "candidates");
+            addDoc(candidateCol, event.candidate.toJSON()).catch(() => {});
+          }
+        };
+      } catch (err) {}
+    }
+
+    function listenForCallEnd(callDocID) {
+      if (unsubscribeCallEndListener) unsubscribeCallEndListener();
+      const callDocRef = doc(db, "calls", callDocID);
+      unsubscribeCallEndListener = onSnapshot(callDocRef, (snapshot) => {
+        if (!snapshot.exists()) resetCallState();
+      });
     }
 
     function listenForIncomingCalls() {
-      onSnapshot(doc(db, "calls", currentUser.userID), async (snapshot) => {
+      if (!currentUser) return;
+      onSnapshot(doc(db, "calls", currentUser.userID), (snapshot) => {
         if (snapshot.exists()) {
           const data = snapshot.data();
-          
           if (data && data.offer && !peerConnection) {
             incomingCallData = data;
             activeCallTargetID = data.callerID;
-            document.getElementById("videoCallOverlay").style.display = "flex";
-            document.getElementById("callStatusText").innerText = `${data.callerName} ထံမှ Video Call ဝင်လာပါသည်...`;
-            document.getElementById("acceptCallBtn").style.display = "flex";
+            currentCallType = data.callType || "video";
             
+            setupCallUI(currentCallType, data.callerName);
+            document.getElementById("videoCallOverlay").style.display = "flex";
+            const callLabel = currentCallType === "audio" ? "Audio Call" : "Video Call";
+            document.getElementById("callStatusText").innerText = `${data.callerName} (@${data.callerUsername}) ထံမှ ${callLabel} ဝင်လာပါသည်...`;
+            document.getElementById("acceptCallBtn").style.display = "flex";
             playRingtone();
-          }
-        } else {
-          if (document.getElementById("videoCallOverlay").style.display === "flex") {
-            resetCallState();
+            startFlashlightBlinking();
+            listenForCallEnd(currentUser.userID);
           }
         }
       });
     }
 
-    window.startCall = async () => {
+    window.startCall = async (type = "video") => {
       window.initAudioContext();
-      const targetID = document.getElementById("targetIDInput").value.trim();
-      if (!targetID) return alert("ခေါ်ဆိုလိုသော သူငယ်ချင်း ID ကို ရိုက်ထည့်ပါ!");
+      if (!targetUser) return alert("ခေါ်ဆိုလိုသော သူငယ်ချင်း၏ Username ကို ရိုက်ထည့်၍ မက်ဆေ့ခ်ျ အရင် ချိတ်ဆက်ပါ!");
 
-      activeCallTargetID = targetID;
+      activeCallTargetID = targetUser.userID;
+      currentCallType = type;
 
       try {
-        localStream = await getFreshMediaPermissions();
-        document.getElementById("localVideo").srcObject = localStream;
+        const audioOptions = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+        const constraints = type === "audio" ? { video: false, audio: audioOptions } : { video: true, audio: audioOptions };
+        localStream = await navigator.mediaDevices.getUserMedia(constraints);
+        if (type === "video") document.getElementById("localVideo").srcObject = localStream;
       } catch (err) {
         return alert("ကင်မရာ သို့မဟုတ် မိုက်ခရိုဖုန်း အသုံးပြုခွင့် ပိတ်ထားပါသည်။");
       }
 
+      setupCallUI(type, targetUser.name);
       document.getElementById("videoCallOverlay").style.display = "flex";
-      document.getElementById("callStatusText").innerText = "ဖုန်းခေါ်ဆိုနေသည်... ခေတ္တစောင့်ပါ";
+      document.getElementById("callStatusText").innerText = `${type === 'audio' ? 'Audio' : 'Video'} Call ခေါ်ဆိုနေသည်...`;
       document.getElementById("acceptCallBtn").style.display = "none";
 
       playRingtone();
-      createPeerConnection(targetID);
+      createPeerConnection(targetUser.userID);
 
       const offer = await peerConnection.createOffer();
       await peerConnection.setLocalDescription(offer);
 
-      await setDoc(doc(db, "calls", targetID), {
+      await setDoc(doc(db, "calls", targetUser.userID), {
         callerID: currentUser.userID,
         callerName: currentUser.name,
+        callerUsername: currentUser.username,
+        callType: type,
         offer: { type: offer.type, sdp: offer.sdp }
       });
 
-      onSnapshot(doc(db, "calls", targetID), async (snapshot) => {
+      listenForCallEnd(targetUser.userID);
+
+      onSnapshot(doc(db, "calls", targetUser.userID), async (snapshot) => {
         if (!snapshot.exists()) {
           resetCallState();
           return;
         }
-
         const data = snapshot.data();
         if (data && data.answer && peerConnection && !peerConnection.currentRemoteDescription) {
           stopRingtone();
           const remoteDesc = new RTCSessionDescription(data.answer);
           await peerConnection.setRemoteDescription(remoteDesc);
-          document.getElementById("callStatusText").innerText = "ဗီဒီယို ဖုန်းခေါ်ဆိုမှု စတင်ပါပြီ";
+          document.getElementById("callStatusText").innerText = `${type === 'audio' ? 'Audio' : 'Video'} Call စတင်ပါပြီ`;
         }
       });
 
@@ -392,9 +1142,7 @@
         snapshot.docChanges().forEach(async (change) => {
           if (change.type === "added") {
             const candidate = new RTCIceCandidate(change.doc.data());
-            if (peerConnection) {
-              await peerConnection.addIceCandidate(candidate).catch(() => {});
-            }
+            if (peerConnection) await peerConnection.addIceCandidate(candidate).catch(() => {});
           }
         });
       });
@@ -407,10 +1155,12 @@
       document.getElementById("callStatusText").innerText = "ချိတ်ဆက်နေသည်...";
 
       try {
-        localStream = await getFreshMediaPermissions();
-        document.getElementById("localVideo").srcObject = localStream;
+        const audioOptions = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+        const constraints = currentCallType === "audio" ? { video: false, audio: audioOptions } : { video: true, audio: audioOptions };
+        localStream = await navigator.mediaDevices.getUserMedia(constraints);
+        if (currentCallType === "video") document.getElementById("localVideo").srcObject = localStream;
       } catch (err) {
-        return alert("ကင်မရာ သို့မဟုတ် မိုက်ခရိုဖုန်း အသုံးပြုခွင့် မရရှိပါ။");
+        return alert("မိုက်ခရိုဖုန်း / ကင်မရာ ဖွင့်မရပါ။");
       }
 
       const callerID = incomingCallData.callerID;
@@ -430,44 +1180,78 @@
         snapshot.docChanges().forEach(async (change) => {
           if (change.type === "added") {
             const candidate = new RTCIceCandidate(change.doc.data());
-            if (peerConnection) {
-              await peerConnection.addIceCandidate(candidate).catch(() => {});
-            }
+            if (peerConnection) await peerConnection.addIceCandidate(candidate).catch(() => {});
           }
         });
       });
 
-      const remoteVideo = document.getElementById("remoteVideo");
-      remoteVideo.play().catch(e => console.log(e));
-
-      document.getElementById("callStatusText").innerText = "ဗီဒီယို ဖုန်းခေါ်ဆိုမှု စတင်ပါပြီ";
+      document.getElementById("callStatusText").innerText = `${currentCallType === 'audio' ? 'Audio' : 'Video'} Call စတင်ပါပြီ`;
     };
 
+    async function clearCandidates(callDocID) {
+      try {
+        const candidatesCol = collection(db, "calls", callDocID, "candidates");
+        const snapshot = await getDocs(candidatesCol);
+        snapshot.forEach(async (docSnapshot) => {
+          await deleteDoc(docSnapshot.ref);
+        });
+      } catch(e) {}
+    }
+
     window.endCall = async () => {
-      if (currentUser) {
-        await deleteDoc(doc(db, "calls", currentUser.userID)).catch(() => {});
+      try {
+        if (activeCallTargetID) {
+          const callTypeName = currentCallType === "audio" ? "Audio Call" : "Video Call";
+          const statusText = peerConnection && peerConnection.remoteDescription 
+            ? `${callTypeName} ပြောဆိုမှု ပြီးဆုံးခဲ့သည်` 
+            : `${callTypeName} ခေါ်ဆိုမှုကို ပယ်ဖျက်လိုက်သည်`;
+            
+          await logCallToChat(activeCallTargetID, statusText, currentCallType);
+          await clearCandidates(activeCallTargetID);
+          await deleteDoc(doc(db, "calls", activeCallTargetID)).catch(() => {});
+        }
+        
+        if (currentUser) {
+          await clearCandidates(currentUser.userID);
+          await deleteDoc(doc(db, "calls", currentUser.userID)).catch(() => {});
+        }
+      } catch (err) {
+      } finally {
+        resetCallState();
       }
-      if (activeCallTargetID) {
-        await deleteDoc(doc(db, "calls", activeCallTargetID)).catch(() => {});
-      }
-      resetCallState();
     };
 
     function resetCallState() {
       stopRingtone();
+      if (unsubscribeCallEndListener) {
+        unsubscribeCallEndListener();
+        unsubscribeCallEndListener = null;
+      }
       if (localStream) {
-        localStream.getTracks().forEach(track => {
-          track.stop();
-          localStream.removeTrack(track);
-        });
+        localStream.getTracks().forEach(track => track.stop());
         localStream = null;
       }
       if (peerConnection) {
         peerConnection.close();
         peerConnection = null;
       }
-      document.getElementById("remoteVideo").srcObject = null;
-      document.getElementById("localVideo").srcObject = null;
+      
+      const remoteVideo = document.getElementById("remoteVideo");
+      const localVideo = document.getElementById("localVideo");
+      const remoteAudio = document.getElementById("remoteAudio");
+
+      if (remoteVideo) remoteVideo.srcObject = null;
+      if (localVideo) localVideo.srcObject = null;
+      if (remoteAudio) remoteAudio.srcObject = null;
+
+      isMicMuted = false;
+      isSpeakerOn = false;
+      document.getElementById("micBtn").classList.remove("muted");
+      document.getElementById("micBtn").innerText = "🎙️";
+      document.getElementById("speakerBtn").classList.remove("active");
+      document.getElementById("speakerBtn").innerText = "🔊";
+      document.getElementById("incomingVolumeSlider").value = 1;
+
       document.getElementById("videoCallOverlay").style.display = "none";
     }
   </script>
